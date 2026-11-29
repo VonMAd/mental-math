@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d6IaNTuNYmWFDbIepnXXYb0eD5RJBkvbeXzFmWqWIHE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; child-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta name="description" content="Mental Math — Single-file, zero-CDN arithmetic trainer with separated +, −, ×, ÷ and Mix modes, Levels 1–4, custom ranges, touch keypad, and local analytics.">
   <title>Mental Math — Arithmetic Trainer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F4F2EC;
@@ -1733,40 +1734,100 @@
     (() => {
       "use strict";
 
+      (function enforceFrameSafety() {
+        try {
+          if (window.self !== window.top) {
+            const ref = String(document.referrer || "");
+            const allowedFrame = !ref || /^(https?:\/\/(localhost|127\.0\.0\.1|vonmad\.github\.io)([:/]|$)|file:|vscode-webview:|chrome-extension:)/i.test(ref);
+            if (!allowedFrame) {
+              document.documentElement.style.display = "none";
+              try { document.documentElement.replaceChildren(); } catch (_) {}
+              try { window.top.location = window.self.location.href; } catch (_) {}
+            }
+          }
+        } catch (_) {
+          if (/^https?:\/\//i.test(String(document.referrer || ""))) {
+            document.documentElement.style.display = "none";
+            try { document.documentElement.replaceChildren(); } catch (_) {}
+          }
+        }
+      })();
+
+      const MAX_IMPORT_BYTES = 262144;
+
+      function safeJsonParse(raw, fallback = null, maxLen = MAX_IMPORT_BYTES) {
+        try {
+          if (typeof raw !== "string" || !raw || raw.length > maxLen) return fallback;
+          return JSON.parse(raw, (key, value) => {
+            if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
+            return value;
+          });
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      const SafeStore = (() => {
+        const mem = new Map();
+        let native = null;
+        try {
+          const probe = "__mm_probe__";
+          window.localStorage.setItem(probe, "1");
+          window.localStorage.removeItem(probe);
+          native = window.localStorage;
+        } catch (_) {
+          native = null;
+        }
+        return Object.freeze({
+          getItem(key) {
+            try { return native ? native.getItem(key) : (mem.get(key) ?? null); }
+            catch (_) { return mem.get(key) ?? null; }
+          },
+          setItem(key, val) {
+            try {
+              if (native) native.setItem(key, String(val));
+              else mem.set(key, String(val));
+            } catch (_) {
+              mem.set(key, String(val));
+            }
+          }
+        });
+      })();
+
       const STORAGE_KEY = "mental_math_v1";
       const LEGACY_STORAGE_KEY = "kalkul_v1";
       const MAX_SESSIONS = 500;
-      const OP_META = {
-        add: { key: "add", symbol: "+", label: "Addition" },
-        sub: { key: "sub", symbol: "\u2212", label: "Subtraction" },
-        mul: { key: "mul", symbol: "\u00d7", label: "Multiplication" },
-        div: { key: "div", symbol: "\u00f7", label: "Division" }
-      };
-      const OP_ORDER = ["add", "sub", "mul", "div"];
-      const ARITH_MODES = ["mix", "add", "sub", "mul", "div"];
+      const OP_META = Object.freeze({
+        add: Object.freeze({ key: "add", symbol: "+", label: "Addition" }),
+        sub: Object.freeze({ key: "sub", symbol: "\u2212", label: "Subtraction" }),
+        mul: Object.freeze({ key: "mul", symbol: "\u00d7", label: "Multiplication" }),
+        div: Object.freeze({ key: "div", symbol: "\u00f7", label: "Division" })
+      });
+      const OP_ORDER = Object.freeze(["add", "sub", "mul", "div"]);
+      const ARITH_MODES = Object.freeze(["mix", "add", "sub", "mul", "div"]);
 
-      const LEVELS = {
-        "1": {
+      const LEVELS = Object.freeze({
+        "1": Object.freeze({
           name: "Foundations",
           addMin1: 1, addMax1: 20, addMin2: 1, addMax2: 20,
           mulMin1: 2, mulMax1: 9, mulMin2: 2, mulMax2: 9
-        },
-        "2": {
+        }),
+        "2": Object.freeze({
           name: "Standard",
           addMin1: 2, addMax1: 100, addMin2: 2, addMax2: 100,
           mulMin1: 2, mulMax1: 12, mulMin2: 2, mulMax2: 100
-        },
-        "3": {
+        }),
+        "3": Object.freeze({
           name: "Advanced",
           addMin1: 12, addMax1: 250, addMin2: 12, addMax2: 250,
           mulMin1: 3, mulMax1: 19, mulMin2: 12, mulMax2: 100
-        },
-        "4": {
+        }),
+        "4": Object.freeze({
           name: "Master",
           addMin1: 50, addMax1: 999, addMin2: 50, addMax2: 999,
           mulMin1: 11, mulMax1: 29, mulMin2: 12, mulMax2: 199
-        }
-      };
+        })
+      });
 
       function createDefaultSettings() {
         return {
@@ -2222,9 +2283,9 @@
       /* ---------- Analytics & Persistence ---------- */
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+          const raw = SafeStore.getItem(STORAGE_KEY) || SafeStore.getItem(LEGACY_STORAGE_KEY);
           if (!raw) return;
-          const parsed = JSON.parse(raw);
+          const parsed = safeJsonParse(raw, null, MAX_IMPORT_BYTES);
           if (parsed && typeof parsed === "object") {
             appState.theme = parsed.theme === "dark" ? "dark" : "light";
             appState.sound = Boolean(parsed.sound);
@@ -2247,7 +2308,7 @@
             settings: appState.settings,
             sessions: appState.sessions.slice(-MAX_SESSIONS)
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          SafeStore.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (_) {
           // Storage full or unavailable
         }
@@ -3627,26 +3688,26 @@
         els.importFileInput.addEventListener("change", () => {
           const file = els.importFileInput.files && els.importFileInput.files[0];
           if (!file) return;
+          if (file.size > MAX_IMPORT_BYTES) {
+            setStatusMsg("Backup file exceeds 256 KB limit.", true);
+            return;
+          }
           const reader = new FileReader();
           reader.onload = () => {
-            try {
-              const parsed = JSON.parse(String(reader.result));
-              if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.sessions)) {
-                setStatusMsg("Invalid backup file: expected a Mental Math JSON export.", true);
-                return;
-              }
-              const { merged, added, validCount } = mergeImportedSessions(appState.sessions, parsed.sessions);
-              if (validCount === 0 && parsed.sessions.length > 0) {
-                setStatusMsg("No valid session records found in file.", true);
-                return;
-              }
-              appState.sessions = merged;
-              saveState();
-              renderStats();
-              setStatusMsg(`Imported ${added} new session${added === 1 ? "" : "s"} (${validCount} valid in file).`, false);
-            } catch (_) {
-              setStatusMsg("Could not parse JSON file.", true);
+            const parsed = safeJsonParse(String(reader.result || ""), null, MAX_IMPORT_BYTES);
+            if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.sessions)) {
+              setStatusMsg("Invalid backup file: expected a Mental Math JSON export.", true);
+              return;
             }
+            const { merged, added, validCount } = mergeImportedSessions(appState.sessions, parsed.sessions);
+            if (validCount === 0 && parsed.sessions.length > 0) {
+              setStatusMsg("No valid session records found in file.", true);
+              return;
+            }
+            appState.sessions = merged;
+            saveState();
+            renderStats();
+            setStatusMsg(`Imported ${added} new session${added === 1 ? "" : "s"} (${validCount} valid in file).`, false);
           };
           reader.readAsText(file);
         });
@@ -3723,22 +3784,6 @@
       applyThemeAndUtilities();
       bindEvents();
       setView("setup");
-
-      window.__MENTAL_MATH_CORE__ = {
-        LEVELS,
-        ARITH_MODES,
-        createDefaultSettings,
-        sanitizeSettings,
-        detectLevel,
-        opsForArithmetic,
-        buildConfigSignature,
-        generateProblem,
-        computePersonalBests,
-        computeStreaks,
-        findWeakestOp,
-        mergeImportedSessions,
-        localDateKey
-      };
     })();
   </script>
 </body>
