@@ -1,6 +1,8 @@
 # Mental Math
 
-A single-file, zero-dependency arithmetic trainer built for speed, accuracy, and daily consistency.
+A 100% static, single-file, zero-CDN arithmetic trainer built for speed, accuracy, and daily consistency.
+
+**Live Site:** https://vonmad.github.io/mental-math/
 
 ## Features
 
@@ -18,10 +20,14 @@ A single-file, zero-dependency arithmetic trainer built for speed, accuracy, and
 
 ## Use Locally
 
-Open `index.html` directly in any modern browser — no build step, server, or internet connection required.
+Open `MentalMath.html` (or `index.html`, byte-for-byte identical) directly in any modern browser — no build step, server, or internet connection required.
+
+## Security & Integrity
+
+Zero external CDNs, strict SHA-256 inline-script Content-Security-Policy (`connect-src 'none'`), anti-framing guard, prototype-pollution-safe backup parsing, and verifiable checksums. See [SECURITY.md](SECURITY.md) and [SHA256SUMS.txt](SHA256SUMS.txt).
 
 ## Host on GitHub Pages
 
-1. Create a new repository on GitHub and upload `index.html` (and optionally `README.md`) to the `main` branch.
+1. Create a repository on GitHub and upload `index.html` (and `README.md`, `SECURITY.md`, `SHA256SUMS.txt`) to the `main` branch.
 2. Open your repository **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select `main` / `/ (root)`, and click **Save**.
