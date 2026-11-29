@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3jZEX+K+mI/fPpMNh5s5laiEtCFes1N5K0LWRv9+Ass='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; child-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-97Odr2D40jKcjfPULv0ZdsZ5Aggk0FGDSNEmPy0UQao='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; child-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="description" content="Mental Math — Single-file, zero-CDN arithmetic trainer with separated +, −, ×, ÷ and Mix modes, Levels 1–4, custom ranges, touch keypad, and local analytics.">
   <title>Mental Math — Arithmetic Trainer</title>
   <style>
@@ -296,7 +296,7 @@
     }
 
     .topbar-inner {
-      max-width: 1040px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 10px 22px;
       min-height: 66px;
@@ -531,13 +531,113 @@
     .sun-ico { color: var(--gold); }
     .moon-ico { color: var(--cobalt); }
 
+    /* Linked Sister Studio Switcher Buttons (Mental Math <-> Haruka & Harin) */
+    .sister-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px 0 9px;
+      border-radius: 999px;
+      border: 1.5px solid #D94858;
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sister-link-btn:active {
+      transform: translateY(1px);
+    }
+
+    .sister-link-btn .sister-link-ico {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .sister-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .sister-link-btn.is-haruka {
+      border-color: #D94858;
+    }
+    .sister-link-btn.is-haruka .sister-link-ico { color: #D94858; }
+    .sister-link-btn.is-haruka .sister-seal { background: #D94858; }
+    .sister-link-btn.is-haruka:hover {
+      background: rgba(217, 72, 88, 0.12);
+      border-color: #B53545;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(217, 72, 88, 0.12);
+    }
+
+    .sister-link-btn.is-harin {
+      border-color: #0F766E;
+    }
+    .sister-link-btn.is-harin .sister-link-ico { color: #0F766E; }
+    .sister-link-btn.is-harin .sister-seal { background: #0F766E; }
+    .sister-link-btn.is-harin:hover {
+      background: rgba(15, 118, 110, 0.12);
+      border-color: #0B5852;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+    }
+
+    html[data-theme="dark"] .sister-link-btn.is-haruka { border-color: #F47280; }
+    html[data-theme="dark"] .sister-link-btn.is-haruka .sister-link-ico { color: #F47280; }
+    html[data-theme="dark"] .sister-link-btn.is-harin { border-color: #2DD4BF; }
+    html[data-theme="dark"] .sister-link-btn.is-harin .sister-link-ico { color: #2DD4BF; }
+
+    .footer-sister-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed currentColor;
+      padding-bottom: 1px;
+      transition: opacity 0.15s ease;
+    }
+
+    .footer-sister-link:hover {
+      opacity: 0.82;
+    }
+
+    .footer-sister-link svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .footer-sister-link.is-haruka { color: #D94858; }
+    html[data-theme="dark"] .footer-sister-link.is-haruka { color: #F47280; }
+    .footer-sister-link.is-harin { color: #0F766E; }
+    html[data-theme="dark"] .footer-sister-link.is-harin { color: #2DD4BF; }
+
     /* ==========================================================================
        MAIN STAGE & STUDIO PANELS
        ========================================================================== */
     .main {
       flex: 1;
       width: 100%;
-      max-width: 1040px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 26px 22px 36px;
       display: flex;
@@ -545,7 +645,8 @@
     }
 
     body.is-drilling .nav-tabs,
-    body.is-drilling .xp-pill {
+    body.is-drilling .xp-pill,
+    body.is-drilling .sister-link-btn {
       opacity: 0.45;
       pointer-events: none;
     }
@@ -1536,12 +1637,13 @@
 
     /* Studio Footer */
     .studio-footer {
-      max-width: 1040px;
+      max-width: 1160px;
       width: 100%;
       margin: 0 auto;
       padding: 0 22px 28px;
       text-align: center;
       font-size: 0.75rem;
+      line-height: 1.75;
       color: var(--ink-muted);
     }
 
@@ -1639,6 +1741,16 @@
         display: none;
       }
 
+      .sister-link-btn {
+        height: 34px;
+        padding: 0 8px;
+        gap: 5px;
+      }
+
+      .sister-link-name {
+        display: none;
+      }
+
       .studio-footer {
         padding: 0 14px 24px;
       }
@@ -1722,6 +1834,24 @@
           </svg>
           <span class="util-label" id="themeLabel">Light</span>
         </button>
+
+        <a id="sisterHarukaBtn" class="sister-link-btn is-haruka" href="https://vonmad.github.io/Haruka/" rel="noopener noreferrer" title="Linked Sister Studio: Open Haruka (春香) — JLPT N5–N4 Japanese Studio" aria-label="Switch to linked sister app Haruka (Japanese JLPT N5-N4)">
+          <svg class="sister-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="sister-seal" aria-hidden="true">春</span>
+          <span class="sister-link-name">Haruka</span>
+        </a>
+
+        <a id="sisterHarinBtn" class="sister-link-btn is-harin" href="https://vonmad.github.io/Harin/" rel="noopener noreferrer" title="Linked Sister Studio: Open Harin (하린 · 夏凜) — TOPIK I Korean Studio" aria-label="Switch to linked sister app Harin (Korean TOPIK I)">
+          <svg class="sister-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="sister-seal" aria-hidden="true">린</span>
+          <span class="sister-link-name">Harin</span>
+        </a>
       </div>
     </div>
   </header>
@@ -2151,7 +2281,16 @@
   </main>
 
   <footer class="studio-footer">
-    Mental Math &middot; Zero-CDN Offline Arithmetic Studio &middot; Local browser storage only
+    Mental Math &middot; Arithmetic Speed &amp; Mastery Studio &bull;
+    <a class="footer-sister-link is-haruka" href="https://vonmad.github.io/Haruka/" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+      <span>Linked to Haruka (春香 &middot; JLPT)</span>
+    </a> &bull;
+    <a class="footer-sister-link is-harin" href="https://vonmad.github.io/Harin/" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+      <span>Linked to Harin (하린 &middot; TOPIK I)</span>
+    </a> &bull;
+    Zero-CDN Offline Studio
   </footer>
 
   <script>
@@ -2923,6 +3062,8 @@
         themeSunIcon: document.getElementById("themeSunIcon"),
         themeMoonIcon: document.getElementById("themeMoonIcon"),
         themeLabel: document.getElementById("themeLabel"),
+        sisterHarukaBtn: document.getElementById("sisterHarukaBtn"),
+        sisterHarinBtn: document.getElementById("sisterHarinBtn"),
 
         viewSetup: document.getElementById("viewSetup"),
         viewDrill: document.getElementById("viewDrill"),
@@ -3941,6 +4082,13 @@
           appState.theme = appState.theme === "dark" ? "light" : "dark";
           applyThemeAndUtilities();
           saveState();
+        });
+
+        [els.sisterHarukaBtn, els.sisterHarinBtn].forEach(link => {
+          if (!link) return;
+          link.addEventListener("click", () => {
+            if (appState.sound) playSound("tick");
+          });
         });
 
         els.arithmeticPills.addEventListener("click", e => {
