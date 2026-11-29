@@ -22,6 +22,11 @@ A 100% static, single-file, zero-CDN arithmetic trainer built for speed, accurac
 
 Open `MentalMath.html` (or `index.html`, byte-for-byte identical) directly in any modern browser — no build step, server, or internet connection required.
 
+## Sister Studios
+
+- **Haruka (春香)** — JLPT N5 & N4 Japanese Studio: https://vonmad.github.io/Haruka/ ([repo](https://github.com/VonMAd/Haruka))
+- **Harin (하린 · 夏凜)** — TOPIK I (1급–2급) Korean Studio: https://vonmad.github.io/Harin/ ([repo](https://github.com/VonMAd/Harin))
+
 ## Security & Integrity
 
 Zero external CDNs, strict SHA-256 inline-script Content-Security-Policy (`connect-src 'none'`), anti-framing guard, prototype-pollution-safe backup parsing, and verifiable checksums. See [SECURITY.md](SECURITY.md) and [SHA256SUMS.txt](SHA256SUMS.txt).
